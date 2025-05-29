@@ -26,15 +26,13 @@ public class ProductsClient : IProductsClient
 
         var request = new HttpRequestMessage(HttpMethod.Get, $"products/{Id}?api-version={ApiVersion}");
 
-        var response = await _httpClient.SendAsync(request, cancellationToken)
-            .ConfigureAwait(false);
+        var response = await _httpClient.SendAsync(request, cancellationToken);
 
         if (!response.IsSuccessStatusCode)
         {
             throw new HttpRequestException("Request failed with status code: " + response.StatusCode);
         }
 
-        return await response.Content.ReadFromJsonAsync<Product?>(cancellationToken: cancellationToken)
-            .ConfigureAwait(false);
+        return await response.Content.ReadFromJsonAsync<Product?>(cancellationToken: cancellationToken);
     }
 }
