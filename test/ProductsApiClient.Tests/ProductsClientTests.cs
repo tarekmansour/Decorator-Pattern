@@ -1,4 +1,3 @@
-using FluentAssertions;
 using Microsoft.Extensions.Caching.Memory;
 using NSubstitute;
 using ProductsApiClient.Models;
@@ -19,8 +18,8 @@ public class ProductsClientTests
         var constructor = () => new ProductsClient(null!);
 
         //Act & Assert
-        constructor.Should().Throw<ArgumentNullException>()
-            .And.ParamName.Should().Be("httpClient");
+        var exception = Assert.Throws<ArgumentNullException>(constructor);
+        Assert.Equal("httpClient", exception.ParamName);
     }
 
     [Fact(DisplayName = "Get product by id with invalid GUID")]
@@ -29,13 +28,13 @@ public class ProductsClientTests
         // Arrange
         var httpClient = Substitute.For<HttpClient>();
         var productsClient = new ProductsClient(httpClient);
-        string invalidId = null;
+        string invalidId = null!;
 
         // Act
         Func<Task> act = async () => await productsClient.GetByIdAsync(new Guid(invalidId));
 
         // Assert
-        await act.Should().ThrowAsync<ArgumentNullException>();
+        await Assert.ThrowsAsync<ArgumentNullException>(act);
     }
 
     [Fact(DisplayName = "Get Prodcut by Id from API")]
@@ -58,7 +57,7 @@ public class ProductsClientTests
         var result = await productsClient.GetByIdAsync(Guid.NewGuid());
 
         // Assert
-        result.Should().BeEquivalentTo(expectedProduct);
+        Assert.Equal(expectedProduct, result);
     }
 
     [Fact(DisplayName = "Get Prodcut by Id from Cache")]
@@ -82,8 +81,8 @@ public class ProductsClientTests
         var result = await cachedClient.GetByIdAsync(productId, cancellationToken);
 
         // Assert
-        result.Should().NotBeNull();
-        result!.Id.Should().Be(productId);
+        Assert.NotNull(result);
+        Assert.Equal(productId, result.Id);
         await decoratedSubstitute.Received(1)
             .GetByIdAsync(productId, cancellationToken);
     }
